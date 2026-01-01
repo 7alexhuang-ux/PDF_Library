@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pdfplumber
+pyyaml
+sqlalchemy
+python-multipart
+meilisearch
+faiss-cpu
+sentence-transformers
+requests
+opencc-python-reimplemented
+pymupdf

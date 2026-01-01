@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Library - 建築書籍知識庫</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/tree_view.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- 側邊導航 -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h1>📚 PDF Library</h1>
+                <p>建築書籍知識庫</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard">
+                    <span class="icon">📊</span>
+                    <span>總覽</span>
+                </li>
+                <li class="nav-item" data-page="search">
+                    <span class="icon">🔍</span>
+                    <span>精確搜尋</span>
+                </li>
+                <li class="nav-item" data-page="ai-analysis">
+                    <span class="icon">🤖</span>
+                    <span>AI 分析</span>
+                </li>
+                <li class="nav-item" data-page="cleaning">
+                    <span class="icon">🧹</span>
+                    <span>清理管理</span>
+                </li>
+                <li class="nav-item" data-page="books">
+                    <span class="icon">📖</span>
+                    <span>書籍管理</span>
+                </li>
+                <li class="nav-item" data-page="settings">
+                    <span class="icon">⚙️</span>
+                    <span>設定</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- 主內容區 -->
+        <main class="main-content">
+            <!-- 總覽頁面 -->
+            <section id="page-dashboard" class="page active">
+                <header class="page-header">
+                    <h2>📊 系統總覽</h2>
+                </header>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-total-books">0</span>
+                            <span class="stat-label">總書籍數</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📄</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-total-pages">0</span>
+                            <span class="stat-label">總頁面數</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-ocr-extracted">0</span>
+                            <span class="stat-label">已提取 OCR</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🧹</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-cleaned">0</span>
+                            <span class="stat-label">已清理</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h3>快速操作</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="btn-scan" onclick="showScanModal()">
+                            📂 掃描目錄
+                        </button>
+                        <button class="btn btn-turbo" id="btn-turbo" onclick="turboProcessAll()">
+                            🚀 一鍵全自動入庫
+                        </button>
+                        <button class="btn btn-secondary" id="btn-extract-all" onclick="extractAllBooks()">
+                            ⚙️ 提取所有 OCR
+                        </button>
+                        <button class="btn btn-secondary" id="btn-index-ms" onclick="indexAllMeilisearch()">
+                            🔍 建立搜尋索引
+                        </button>
+                        <button class="btn btn-secondary" id="btn-index-rag" onclick="indexAllRAG()">
+                            🤖 建立 AI 索引
+                        </button>
+                    </div>
+                </div>
+
+                <div class="progress-section">
+                    <h3>📊 索引進度</h3>
+                    <div class="progress-grid">
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">📄 OCR 提取</span>
+                                <span class="progress-value" id="progress-ocr-text">0 / 0</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-ocr" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">🔍 Meilisearch 索引</span>
+                                <span class="progress-value" id="progress-meili-text">0 / 0</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill meili" id="progress-meili" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span class="progress-label">🤖 RAG 向量索引</span>
+                                <span class="progress-value" id="progress-rag-text">0 / 0</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill rag" id="progress-rag" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 精確搜尋頁面 -->
+            <section id="page-search" class="page">
+                <header class="page-header">
+                    <h2>🔍 精確搜尋</h2>
+                </header>
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="輸入關鍵字搜尋...">
+                        <button class="btn btn-primary" onclick="performSearch()">搜尋</button>
+                    </div>
+                    <div class="search-results" id="search-results">
+                        <p class="placeholder">輸入關鍵字開始搜尋</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI 分析頁面 -->
+            <section id="page-ai-analysis" class="page">
+                <header class="page-header">
+                    <h2>🤖 AI 分析</h2>
+                    <div class="header-actions">
+                        <span class="rag-status" id="rag-status">📊 向量數: -</span>
+                        <button class="btn btn-secondary" onclick="indexAllForRAG()">
+                            📥 建立向量索引
+                        </button>
+                    </div>
+                </header>
+
+                <!-- 問答區塊 -->
+                <div class="ai-container">
+                    <div class="ai-input-section">
+                        <h3>💬 跨書籍 AI 問答</h3>
+                        <div class="form-group">
+                            <label>LLM 設定</label>
+                            <div class="llm-settings">
+                                <select id="llm-provider" onchange="toggleModelInput()">
+                                    <option value="ollama">Ollama (本地)</option>
+                                    <option value="openai">OpenAI</option>
+                                </select>
+                                <div id="model-select-container" style="flex: 1;">
+                                    <select id="llm-model" style="width: 100%;">
+                                        <option value="">載入中...</option>
+                                    </select>
+                                </div>
+                                <input type="text" id="llm-model-custom" class="hidden" placeholder="模型名稱"
+                                    value="gpt-3.5-turbo" style="flex: 1;">
+                            </div>
+                        </div>
+                        <div class="form-group" style="display: flex; gap: 24px;">
+                            <div style="flex: 1;">
+                                <label>搜尋模式</label>
+                                <select id="search-mode">
+                                    <option value="hybrid">混合搜尋 (建議：精確匹配關鍵字)</option>
+                                    <option value="vector">語義搜尋 (僅使用 AI 向量)</option>
+                                </select>
+                            </div>
+                            <div style="flex: 1;">
+                                <label>AI 指引模板</label>
+                                <select id="prompt-template" onchange="updatePromptTemplate()">
+                                    <option value="general">通用回答</option>
+                                    <option value="fact-check">建築事實核查 (嚴謹模式)</option>
+                                    <option value="summary">要點總結</option>
+                                    <option value="custom">自訂指引...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="custom-prompt-container" class="form-group hidden">
+                            <label>自訂指引 (System Prompt)</label>
+                            <textarea id="custom-prompt" rows="3" placeholder="例如：你是一位資深建築評論家，請以批判性視角分析..."></textarea>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">
+                                💡 提示：可用 {context} 代表書籍內容，{question} 代表問題。
+                            </p>
+                        </div>
+                        <div class="form-group">
+                            <label>問題</label>
+                            <textarea id="ai-question" rows="3" placeholder="例如：請比較日本住宅與台灣集合住宅的設計特點"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="askAI()">
+                            🤖 詢問 AI
+                        </button>
+                    </div>
+
+                    <!-- 回答區塊 -->
+                    <div class="ai-response" id="ai-response">
+                        <p class="placeholder">輸入問題後，AI 將根據所有書籍內容進行分析回答</p>
+                    </div>
+
+                    <!-- 來源區塊 -->
+                    <div class="ai-sources hidden" id="ai-sources">
+                        <h4>📚 引用來源</h4>
+                        <div id="source-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 清理管理頁面 -->
+            <section id="page-cleaning" class="page">
+                <header class="page-header">
+                    <h2>🧹 清理管理</h2>
+                    <button class="btn btn-secondary" onclick="loadCleaningOverview()">
+                        🔄 重新整理
+                    </button>
+                </header>
+
+                <!-- 品質總覽 -->
+                <div class="stats-grid" id="cleaning-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="quality-excellent">0</span>
+                            <span class="stat-label">優秀 (4-5星)</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👍</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="quality-good">0</span>
+                            <span class="stat-label">良好 (3-4星)</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="quality-fair">0</span>
+                            <span class="stat-label">一般 (2-3星)</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="quality-poor">0</span>
+                            <span class="stat-label">需清理 (<2星)< /span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 規則管理 -->
+                <div class="cleaning-section">
+                    <h3>📝 錯字修正規則</h3>
+                    <div class="rule-actions">
+                        <button class="btn btn-primary" onclick="showAddRuleModal()">
+                            ➕ 新增規則
+                        </button>
+                        <button class="btn btn-secondary" onclick="reloadRules()">
+                            🔄 重新載入
+                        </button>
+                    </div>
+                    <table class="books-table" style="margin-top: 16px;">
+                        <thead>
+                            <tr>
+                                <th>錯字</th>
+                                <th>正確</th>
+                                <th>備註</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rules-table-body">
+                            <!-- 動態載入 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 需要清理的書籍 -->
+                <div class="cleaning-section" style="margin-top: 24px;">
+                    <h3>📚 需要清理的書籍</h3>
+                    <div id="books-need-cleaning">
+                        <p class="placeholder">載入品質總覽後顯示</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 書籍管理頁面 -->
+            <section id="page-books" class="page">
+                <header class="page-header">
+                    <h2>📖 書籍管理</h2>
+                    <div class="view-controls">
+                        <div class="btn-group">
+                            <button id="btn-view-list" class="btn btn-secondary active"
+                                onclick="switchBookView('list')">📋 條列</button>
+                            <button id="btn-view-tree" class="btn btn-secondary" onclick="switchBookView('tree')">📂
+                                資料夾</button>
+                        </div>
+                        <button class="btn btn-primary" onclick="showScanModal()">
+                            📂 掃描目錄
+                        </button>
+                    </div>
+                </header>
+                <div class="books-container">
+                    <div id="books-list-view">
+                        <table class="books-table">
+                            <thead>
+                                <tr>
+                                    <th>書名</th>
+                                    <th>頁數</th>
+                                    <th>品質</th>
+                                    <th title="OCR 提取狀態">OCR</th>
+                                    <th title="清理狀態">清</th>
+                                    <th title="搜尋索引狀態">搜</th>
+                                    <th title="AI 索引狀態">A</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="books-table-body">
+                                <!-- 動態載入 -->
+                            </tbody>
+                        </table>
+                        <div class="pagination" id="books-pagination">
+                            <!-- 分頁 -->
+                        </div>
+                    </div>
+
+                    <div id="books-tree-view" class="hidden">
+                        <div id="book-tree-container" class="tree-container">
+                            <p class="placeholder">正在建立目錄樹...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 設定頁面 -->
+            <section id="page-settings" class="page">
+                <header class="page-header">
+                    <h2>⚙️ 設定</h2>
+                </header>
+                <div class="settings-container">
+                    <!-- 系統控制 -->
+                    <div class="setting-group">
+                        <h3>🖥️ 系統控制</h3>
+                        <div class="system-status" id="system-status">
+                            <p>後端狀態: <span id="status-backend" class="status-badge">檢查中...</span></p>
+                            <p>Meilisearch: <span id="status-meili" class="status-badge">檢查中...</span></p>
+                        </div>
+                        <div class="action-buttons" style="margin-top: 16px;">
+                            <button class="btn btn-primary" onclick="reloadConfig()">
+                                🔄 重新載入配置
+                            </button>
+                        </div>
+                        <p class="help-text"
+                            style="margin-top: 12px; color: var(--text-secondary); font-size: 0.875rem;">
+                            重新載入配置可套用修改後的 OCR 規則，無需重啟服務。<br>
+                            若需完整重啟，請在終端機按 Ctrl+C 後重新執行啟動指令。
+                        </p>
+                    </div>
+
+                    <!-- OCR 規則 -->
+                    <div class="setting-group">
+                        <h3>📝 OCR 清理規則</h3>
+                        <p>配置檔位置: <code>config/ocr_cleaning_rules.yaml</code></p>
+                        <button class="btn btn-secondary" onclick="reloadRules()">
+                            🔄 重新載入規則
+                        </button>
+                    </div>
+
+                    <!-- 手動重啟說明 -->
+                    <div class="setting-group">
+                        <h3>🔧 手動重啟服務</h3>
+                        <p>若程式碼有變動，需完整重啟：</p>
+                        <pre
+                            style="background: var(--background); padding: 12px; border-radius: 8px; overflow-x: auto;"><code># 1. 停止後端 (在終端機按 Ctrl+C)
+
+# 2. 重新啟動後端
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+# 3. 若需重啟 Meilisearch，另開終端機執行
+.\meilisearch.exe</code></pre>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 掃描目錄 Modal -->
+    <div class="modal" id="scan-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📂 掃描目錄</h3>
+                <button class="modal-close" onclick="closeScanModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>目錄路徑</label>
+                    <input type="text" id="scan-directory" placeholder="例如: G:\我的雲端硬碟\建築書籍">
+                </div>
+                <div id="scan-result" class="scan-result hidden">
+                    <p>掃描結果：</p>
+                    <ul>
+                        <li>發現 PDF: <span id="scan-total">0</span> 個</li>
+                        <li>新增: <span id="scan-new">0</span> 個</li>
+                        <li>已存在 (跳過): <span id="scan-existing">0</span> 個</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeScanModal()">取消</button>
+                <button class="btn btn-primary" id="scan-btn" onclick="scanDirectory()">開始掃描</button>
+                <button class="btn btn-success hidden" id="import-btn" onclick="importBooks()">匯入書籍</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF 預覽 Modal -->
+    <div class="modal" id="preview-modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h3 id="preview-title">PDF 預覽</h3>
+                    <p id="preview-info" style="font-size: 0.8125rem; color: var(--text-secondary); margin-top: 4px;">
+                    </p>
+                </div>
+                <button class="modal-close" onclick="closePreviewModal()">&times;</button>
+            </div>
+            <div class="modal-body"
+                style="text-align: center; background: #2d3748; padding: 0; overflow: auto; max-height: 70vh;">
+                <div id="preview-loading" class="loading" style="margin: 40px auto;"></div>
+                <img id="preview-image" style="max-width: 100%; display: none;">
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <div>
+                    <button class="btn btn-secondary" onclick="prevPreviewPage()">⬅️ 上一頁</button>
+                    <span id="preview-page-indicator" style="margin: 0 12px; font-weight: bold;">第 1 頁</span>
+                    <button class="btn btn-secondary" onclick="nextPreviewPage()">下一頁 ➡️</button>
+                </div>
+                <div>
+                    <button class="btn btn-secondary" onclick="openLocalFileInPreview()" style="margin-right: 8px;">📂
+                        在電腦開啟</button>
+                    <button class="btn btn-primary" onclick="closePreviewModal()">關閉</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

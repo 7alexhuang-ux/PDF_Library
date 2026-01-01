@@ -1,0 +1,179 @@
+/* Tree View Styles */
+.tree-container {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    margin-top: 16px;
+}
+
+.tree-node {
+    margin-bottom: 2px;
+}
+
+.tree-node-content {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tree-node-content:hover {
+    background: var(--surface-light);
+}
+
+.tree-node-icon {
+    margin-right: 10px;
+    font-size: 1.1rem;
+    width: 24px;
+    text-align: center;
+}
+
+.tree-node-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tree-node-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.tree-children {
+    margin-left: 20px;
+    border-left: 1px dashed var(--border-color);
+    padding-left: 8px;
+}
+
+.tree-badge {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+}
+
+.tree-badge.ocr-done {
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--success-color);
+    border: 1px solid var(--success-color);
+}
+
+.tree-badge.ocr-none {
+    background: rgba(148, 163, 184, 0.1);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.quality-badge {
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+.quality-high {
+    color: var(--success-color);
+}
+
+.quality-medium {
+    color: var(--warning-color);
+}
+
+.quality-low {
+    color: var(--danger-color);
+}
+
+/* Status Dots for Table */
+.status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin: 0 auto;
+}
+
+.status-dot.yes {
+    background-color: var(--success-color);
+}
+
+.status-dot.no {
+    background-color: var(--border-color);
+}
+
+/* RAG Chunk Modal Styles */
+.chunk-container {
+    background: var(--surface-light);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.chunk-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.chunk-content {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+}
+
+.chunk-meta {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    text-align: right;
+    color: var(--text-secondary);
+}
+
+.modal-tabs {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-tab {
+    padding: 8px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+}
+
+.modal-tab.active {
+    border-bottom-color: var(--primary-color);
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+.view-controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.btn-group {
+    display: flex;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.btn-group .btn {
+    border-radius: 0;
+    border: none;
+    padding: 8px 16px;
+    font-size: 0.875rem;
+}
+
+.btn-group .btn.active {
+    background: var(--primary-color);
+    color: white;
+}
